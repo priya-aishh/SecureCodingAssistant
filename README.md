@@ -2,6 +2,22 @@
 
 A coding assistant built with the Google Antigravity Python SDK, featuring a deterministic phase orchestrator.
 
+## Workbench preview
+
+The local interface shows the task setup, phase progress, generated artifacts, and agent and tool activity. The screenshots below use redacted example paths.
+
+**1. Configure a build journey**
+
+![Agent Workbench setup with a feature request and phase progress](docs/images/workbench-setup.png)
+
+**2. Watch the live run**
+
+![Agent Workbench showing the understanding phase and live activity log](docs/images/workbench-running.png)
+
+## Reuse and permissions
+
+Copyright is reserved by the project owner. This public repository is available for review; it does not grant permission to use, modify, redistribute, or commercialize the code. See [LICENSE](LICENSE). GitHub's terms still allow public repositories to be viewed and forked, and public visibility cannot prevent copying.
+
 ## Local browser UI
 
 Start the UI from the project root after installing dependencies:
