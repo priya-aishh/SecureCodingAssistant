@@ -1,5 +1,7 @@
 # Environments & Secrets
 .env
+.env.*
+!.env.example
 /run-agent.sh
 *.env.local
 *.key
@@ -34,3 +36,11 @@ audit_logs/
 .DS_Store
 .idea/
 .vscode/
+
+# Local evaluation outputs and database snapshots
+deliverables/evaluation-evidence/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3

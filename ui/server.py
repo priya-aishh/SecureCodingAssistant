@@ -3,10 +3,12 @@
 import argparse
 import codecs
 import json
+import ipaddress
 import os
 import pty
 import re
 import secrets
+import socket
 import signal
 import subprocess
 import sys
@@ -232,15 +234,17 @@ class Handler(BaseHTTPRequestHandler):
     def send_json(self, code: int, value: dict) -> None:
         self.send(code, json.dumps(value).encode("utf-8"))
 
+    def allowed_hosts(self) -> set[str]:
+        port = self.server.server_port
+        return {f"{self.server.server_address[0]}:{port}", f"localhost:{port}"}
+
     def authorized(self) -> bool:
-        host = self.headers.get("Host", "")
-        allowed = {f"localhost:{self.server.server_port}", f"localhost:{self.server.server_port}"}
-        return host in allowed and self.headers.get("X-UI-Token") == TOKEN
+        return self.headers.get("Host", "") in self.allowed_hosts() and self.headers.get("X-UI-Token") == TOKEN
 
     def do_GET(self) -> None:
         path = urlsplit(self.path)
         host = self.headers.get("Host", "")
-        if host not in {f"localhost:{self.server.server_port}", f"localhost:{self.server.server_port}"}:
+        if host not in self.allowed_hosts():
             return self.send_json(403, {"error": "Local host only"})
         if path.path == "/":
             return self.send(200, HTML.replace("__TOKEN__", TOKEN).encode("utf-8"), "text/html; charset=utf-8")
@@ -320,9 +324,12 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Local live agent browser UI")
-    parser.add_argument("--port", type=int, default=0)
+    parser.add_argument("--port", type=int, default=0, help="Local UI port (default: OS-assigned)")
     args = parser.parse_args()
-    server = ThreadingHTTPServer(("localhost", args.port), Handler)
+    loopback = socket.gethostbyname("localhost")
+    if not ipaddress.ip_address(loopback).is_loopback:
+        raise RuntimeError("localhost did not resolve to a loopback address")
+    server = ThreadingHTTPServer((loopback, args.port), Handler)
     print(f"Agent UI: http://localhost:{server.server_port}/", flush=True)
     try:
         server.serve_forever()
